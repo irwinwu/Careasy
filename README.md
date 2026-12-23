@@ -11,8 +11,8 @@ Careasy 用于把 Android 手机上的 CarLife+ 能力投到 ARM WinCE 6.0 车�
 | 组件 | 当前版本 | 位置 |
 | --- | --- | --- |
 | Android 手机应用 | `1.0.6` | `mobile/dist/Careasy-1.0.6.apk` |
-| WinCE 接收端 | `1.0.0` | `wince/build/Careasy.exe`、`wince/build/adb_driver.dll` |
-| WinCE 发布包 | `1.0.0` | `wince/dist/Careasy-WinCE-1.0.0-wince-arm.zip`（运行打包脚本生成） |
+| WinCE 接收端 | `1.0.0` | `wince/dist/Careasy-WinCE-1.0.0/Careasy.exe`、`wince/dist/Careasy-WinCE-1.0.0/adb_driver.dll` |
+| WinCE 发布包 | `1.0.0` | `wince/dist/Careasy-WinCE-1.0.0-wince-arm.zip`（已随仓库提供，可直接解压） |
 | JoviWinCE | `0.7.4` | 独立项目，不在本仓库；Careasy 仅保留兼容接口 |
 
 Android 应用标签为 `Careasy`，applicationId 为 `com.careasy.receiver`，minSdk 32、targetSdk 36；源码包名沿用 `com.taksssss.carone`。WinCE 端 `Careasy.exe` 与 `adb_driver.dll` 必须放在同一目录。
