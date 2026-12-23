@@ -13,6 +13,7 @@
 
 可选文件：
 
+- `GSFinder.exe`：随包附带的第三方 WinCE 文件管理器；无法直接打开程序目录时，用它进入目录并启动 `Careasy.exe`。仅作为浏览和启动辅助工具，不参与投屏链路；说明见 `licenses/GSFinder-NOTICE.txt`。
 - `careasy.ini`：界面设置和兼容参数；不存在时按默认值运行。
 - `careasy_font.ttf` / `careasy_font.ttc`：ROM 缺少中文字体时放入同目录。
 - `careasy_boot.log`：运行时自动生成/追加的启动排障日志。

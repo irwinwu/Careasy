@@ -12,6 +12,7 @@ import zipfile
 from pathlib import Path
 
 ZIP_TIMESTAMP = (2026, 12, 23, 0, 0, 0)
+GSFINDER_SHA256 = "de949822f8a8c5503b013581a0d593584502b6e4e474e5387822dad12a6940f6"
 
 
 def digest(data: bytes) -> str:
@@ -35,6 +36,23 @@ def validate_pe(data: bytes, label: str) -> None:
             f"machine=0x{machine:04x} magic=0x{magic:04x} "
             f"os={major}.{minor} subsystem={subsystem}"
         )
+
+
+def validate_gsfinder(data: bytes, label: str) -> None:
+    if digest(data) != GSFINDER_SHA256:
+        raise ValueError(f"{label}: unexpected GSFinder.exe SHA-256")
+    if len(data) < 256 or data[:2] != b"MZ":
+        raise ValueError(f"{label}: missing MZ header")
+    header = struct.unpack_from("<I", data, 60)[0]
+    if header + 96 > len(data) or data[header : header + 4] != b"PE\0\0":
+        raise ValueError(f"{label}: invalid PE signature")
+    machine = struct.unpack_from("<H", data, header + 4)[0]
+    optional = header + 24
+    magic = struct.unpack_from("<H", data, optional)[0]
+    major = struct.unpack_from("<H", data, optional + 48)[0]
+    subsystem = struct.unpack_from("<H", data, optional + 68)[0]
+    if (machine, magic, subsystem) != (0x1C2, 0x10B, 9) or major < 5:
+        raise ValueError(f"{label}: expected ARM/Thumb Windows CE GUI executable")
 
 
 def read_mobile_version(root: Path) -> str:
@@ -81,11 +99,17 @@ def build_bundle(
             raise FileNotFoundError(f"Missing WinCE file: {wince_package / name}")
     validate_pe((wince_package / "Careasy.exe").read_bytes(), "Careasy.exe")
     validate_pe((wince_package / "adb_driver.dll").read_bytes(), "adb_driver.dll")
+    gsfinder = (root / "vendor/gsfinder/GSFinder.exe").read_bytes()
+    validate_gsfinder(gsfinder, "GSFinder.exe")
+    gsfinder_notice = (root / "vendor/gsfinder/NOTICE.txt").read_bytes()
 
     bundle_name = f"Careasy-{mobile_version}"
     files: dict[str, bytes] = {}
     files[f"{bundle_name}/Careasy-{mobile_version}.apk"] = apk.read_bytes()
     add_tree(files, wince_package, f"{bundle_name}/Careasy")
+    files[f"{bundle_name}/Careasy/GSFinder.exe"] = gsfinder
+    files[f"{bundle_name}/Careasy/licenses/GSFinder-NOTICE.txt"] = gsfinder_notice
+    files[f"{bundle_name}/licenses/GSFinder-NOTICE.txt"] = gsfinder_notice
     files[f"{bundle_name}/使用说明.txt"] = (root / "docs/快速开始.txt").read_bytes()
     files[f"{bundle_name}/docs/使用说明.md"] = (root / "docs/使用说明.md").read_bytes()
     files[f"{bundle_name}/docs/架构与实现原理.md"] = (

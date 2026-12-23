@@ -67,12 +67,13 @@ Android 应用标签为 `Careasy`，applicationId 为 `com.careasy.receiver`，m
 解压 `Careasy-1.0.6-All-In-One.zip` 后进入 `Careasy-1.0.6/` 文件夹，即可直接使用：
 
 1. 手机安装 `Careasy-1.0.6.apk`。
-2. 将 `Careasy` 文件夹里的全部文件复制到车机同一个目录（`Careasy.exe` 与 `adb_driver.dll` 必须放在一起），在车机上运行 `Careasy.exe`。
-3. 先看包内的 `使用说明.txt`，按步骤完成 USB 有线或无线连接。
+2. 将 `Careasy` 文件夹里的全部文件复制到车机同一个目录（包含 `Careasy.exe`、`adb_driver.dll` 和 `GSFinder.exe`；`Careasy.exe` 与 `adb_driver.dll` 必须放在一起），在车机上运行 `Careasy.exe`。
+3. 如果车机无法直接打开程序目录，先运行同目录的 `GSFinder.exe`，用它找到并启动 `Careasy.exe`。`GSFinder.exe` 是第三方 WinCE 文件管理器，仅作为浏览和启动辅助工具，不参与投屏链路。
+4. 先看包内的 `使用说明.txt`，按步骤完成 USB 有线或无线连接。
 
 整合包内的车机端目录叫 `Careasy/`；如果你同时下载了 JoviWinCE 整合包，它的车机端目录叫 `JoviWinCE/`，两者不要混放。
 
-也可以进入 [Releases 页面](https://github.com/irwinwu/Careasy/releases/latest) 分别下载 `Careasy-1.0.6.apk`、`Careasy-WinCE-1.0.0-wince-arm.zip` 和 `SHA256SUMS.txt`。
+也可以进入 [Releases 页面](https://github.com/irwinwu/Careasy/releases/latest) 分别下载 `Careasy-1.0.6.apk`、`Careasy-WinCE-1.0.0-wince-arm.zip` 和 `SHA256SUMS.txt`；单独车机端包内同样附带 `GSFinder.exe`。
 
 ## 快速开始
 

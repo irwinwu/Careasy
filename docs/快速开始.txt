@@ -3,7 +3,7 @@ Careasy 1.0.6 一键整合包
 
 解压后进入 Careasy-1.0.6/ 文件夹，会看到：
   - Careasy-1.0.6.apk   Android 手机安装包
-  - Careasy/            WinCE 6.0 车机端程序与说明
+  - Careasy/            WinCE 6.0 车机端程序与说明（含 Careasy.exe、adb_driver.dll、GSFinder.exe）
   - docs/               详细使用说明、架构原理与构建说明
 
 一、手机端
@@ -15,7 +15,10 @@ Careasy 1.0.6 一键整合包
   1. 把 Careasy 文件夹里的所有文件复制到车机可访问的同一个文件夹中
      （例如 SD 卡、U 盘或车机内置存储）。
      注意：Careasy.exe 和 adb_driver.dll 必须放在同一目录，不能只复制 EXE。
-  2. 在车机上运行 Careasy.exe，等待待机页面出现。
+  2. 如果车机无法直接打开程序所在目录，先运行同一目录下的 GSFinder.exe，
+     用它进入该目录并启动 Careasy.exe。GSFinder 是第三方 WinCE 文件
+     管理器，仅用于浏览和启动程序，不参与投屏链路。
+  3. 在车机上运行 Careasy.exe，等待待机页面出现。
 
 三、有线连接（推荐先试）
   1. 用支持数据传输的 USB 线连接手机和车机。
