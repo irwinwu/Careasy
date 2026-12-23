@@ -45,6 +45,9 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "Careasy 1.0.6（手机 1.0.6 + WinCE 车机端 1.0.0）" \
+              --notes-file docs/发布说明-1.0.6.md
             gh release upload "$TAG" release/* --repo "$GITHUB_REPOSITORY" --clobber
           else
             gh release create "$TAG" release/* \
