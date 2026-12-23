@@ -99,4 +99,6 @@ Android 应用标签为 `Careasy`，applicationId 为 `com.careasy.receiver`，m
 - WinCE 接收端源码、CEBridge 实现与 USB ADB 驱动源码基于 [`EVOL-Z/ZCarlink`](https://github.com/EVOL-Z/ZCarlink)，遵循 MIT；完整许可见 `ZCARLINK-LICENSE`。
 - 合并分发时需同时满足相应许可并保留 `THIRD_PARTY_NOTICES.md`、`mobile/LICENSE`、`ZCARLINK-LICENSE` 及归属声明。请勿把整个仓库误标为单一 GPL 或单一 MIT。
 
-发布签名私钥 `mobile/keystore/careasy.jks` 不得提交、上传或打入发布包。
+## 如果能帮助到你的车机实现车载投屏互联，能请我喝一杯咖啡吗？
+<img width="652" height="888" alt="IMG_20261223_095743" src="https://github.com/user-attachments/assets/384f76f6-ae15-4aba-922e-041bee7502d3" />
+
