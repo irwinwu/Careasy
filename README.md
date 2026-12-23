@@ -1,0 +1,82 @@
+# Careasy
+
+Careasy 用于把 Android 手机上的 CarLife+ 能力投到 ARM WinCE 6.0 车机：手机端以车机端（HU）身份连接厂商车联应用暴露的 CarLife+ 本机通道，再把画面经 USB ADB 或有线局域网浏览器送到车机，并回传触控/按键。
+
+它不替代厂商车联应用的启动与激活，不 hook、不依赖 root，也不是 CarPlay 或其它私有协议的转换器。手机端仍需安装并能正常使用 Jovi InCar 或其它兼容 CarLife+ 的应用。
+
+> **实机验证边界**：参考环境 vivo X200 Pro / Android 17 + 800×480 ARM WinCE 6.0 已验证 Careasy 有线与无线链路；其他车机、ROM、硬件解码与蓝牙音频行为仍需按设备单独验证。
+
+## 版本与产物
+
+| 组件 | 当前版本 | 位置 |
+| --- | --- | --- |
+| Android 手机应用 | `1.0.6` | `mobile/dist/Careasy-1.0.6.apk` |
+| WinCE 接收端 | `1.0.0` | `wince/build/Careasy.exe`、`wince/build/adb_driver.dll` |
+| WinCE 发布包 | `1.0.0` | `wince/dist/Careasy-WinCE-1.0.0-wince-arm.zip`（运行打包脚本生成） |
+| JoviWinCE | `0.7.4` | 独立项目，不在本仓库；Careasy 仅保留兼容接口 |
+
+Android 应用标签为 `Careasy`，applicationId 为 `com.careasy.receiver`，minSdk 32、targetSdk 36；源码包名沿用 `com.taksssss.carone`。WinCE 端 `Careasy.exe` 与 `adb_driver.dll` 必须放在同一目录。
+
+## 功能概览
+
+- **CarLife+ 本机接收**：连接 `127.0.0.1` 上 CMD、VIDEO、MEDIA、TTS、VR、TOUCH、DATA 七个通道，不替代厂商手机端服务。
+- **双输出链路**：
+  - **有线 USB**：WinCE 经 USB ADB 打开手机 `127.0.0.1:52888`，使用 CEBridge 传输；接收端硬解就绪时直传 H.264，否则手机解码后发送 MJPEG。
+  - **无线浏览器**：同一局域网内打开手机 `https://<IP>:5679`，通过 HTTPS/WebSocket 看画面、回传触控；页面按能力选 WebCodecs、可用原生 WebRTC 或 JPEG 图片降级。
+- **交互与显示**：支持触摸/按键回注、画面等比适配、WinCE 待机/设置/全屏投屏，以及 Android 前台保活、画中画和日志导出。
+- **音频**：优先走手机到车机的蓝牙 A2DP 媒体链路；有线 USB 不发 PCM。浏览器页面可在用户手势后播放 WebSocket PCM，`/careasy/*` 兼容接口不传音频。
+- **兼容接口**：手机 HTTP `5678` 提供 `/careasy/*`，供独立项目 JoviWinCE 等旧式客户端轮询 JPEG 与上传触控。
+
+## 链路结构
+
+```text
+手机厂商车联 App（Jovi InCar 等）或兼容 CarLife+ 手机端服务
+                           │
+                           │ CarLife+ 本机七通道（127.0.0.1）
+                           ▼
+                  Careasy Android 1.0.6
+          ┌────────────────┴────────────────┐
+          │ 有线 USB                        │ 无线局域网
+          ▼                                 ▼
+  CEBridge over USB ADB            HTTPS / WSS 浏览器页面
+  WinCE 1.0.0                        车机浏览器
+  ├─ adb_driver.dll (ADB1:)
+  └─ Careasy.exe
+```
+
+有线情况下，WinCE 侧负责发送 `CNXN`、完成 RSA AUTH、执行 `OPEN tcp:52888`，随后解析 CEBridge 的 12 字节小端包头，解码并绘制画面；触摸坐标反向经 CEBridge → Android → CarLife TOUCH 回注。
+
+无线情况下，Careasy 开启 HTTPS `5679` 与 HTTP `5678`，浏览器经 WebSocket 接收视频/音频并发送触控。HTTPS 使用内置自签证书，仅适合可信局域网调试。
+
+## 文档导航
+
+| 文档 | 内容 |
+| --- | --- |
+| [使用说明](docs/使用说明.md) | 安装、有线/无线连接、音频边界、日志隐私与常见问题 |
+| [构建说明](docs/构建说明.md) | Android 构建、签名、WinCE LLVM 构建、发布打包与校验 |
+| [架构与实现原理](docs/架构与实现原理.md) | 七通道、CEBridge、ADB、浏览器、编解码、线程恢复与音频策略 |
+| [Android 端说明](mobile/README.md) | 手机端结构、功能、构建与许可 |
+| [WinCE 端说明](wince/README.md) | 接收端文件、界面设置、配置项、日志与兼容边界 |
+
+## 快速开始
+
+1. 在 Android 手机安装 `Careasy-1.0.6.apk`，开启 USB 调试并确认厂商车联应用可正常工作。
+2. 将 WinCE 发布包中的 `Careasy.exe` 和 `adb_driver.dll` 放到车机同一目录并启动。
+3. **有线**：手机连接 USB，首次允许 USB 调试；在手机 Careasy 选择“有线连接”并点击“开始连接”，按厂商车联界面提示确认连接。
+4. **无线**：手机与车机浏览器接入同一局域网/手机热点；手机 Careasy 选择“无线连接”，车机浏览器打开首页显示的 `https://<手机IP>:5679`。
+5. 详细步骤、首次测试参数和排障见 [使用说明](docs/使用说明.md)。
+
+## 源码布局
+
+- `mobile/`：Android 手机端源码、构建脚本与 APK 产物。
+- `wince/`：WinCE 接收端、ADB Host/驱动、CEBridge、解码/渲染与打包脚本。
+- `docs/`：使用、构建和原理文档。
+- `THIRD_PARTY_NOTICES.md`、`ZCARLINK-LICENSE`：第三方归属与许可文本。
+
+## 参考来源与许可边界
+
+- Android 手机端衍生自 `taksssss/carone`（快照 `cbf7150`），遵循 GPL-3.0-or-later；完整许可见 `mobile/LICENSE`。
+- WinCE 接收端源码、CEBridge 实现与 USB ADB 驱动源码基于 `EVOL-Z/ZCarlink`，遵循 MIT；完整许可见 `ZCARLINK-LICENSE`。
+- 合并分发时需同时满足相应许可并保留 `THIRD_PARTY_NOTICES.md`、`mobile/LICENSE`、`ZCARLINK-LICENSE` 及归属声明。请勿把整个仓库误标为单一 GPL 或单一 MIT。
+
+发布签名私钥 `mobile/keystore/careasy.jks` 不得提交、上传或打入发布包。

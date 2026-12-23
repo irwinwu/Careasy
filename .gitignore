@@ -1,0 +1,61 @@
+# macOS / Windows / editors
+.DS_Store
+._*
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+*.iml
+
+# Local credentials and runtime secrets
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.ppk
+id_rsa*
+id_ed25519*
+local.properties
+
+# Logs, diagnostics, crash dumps and personal runtime files
+*.log
+*.dmp
+*.mdmp
+*.tmp
+*.bak
+phone-ip.txt
+network-*.txt
+careasy_boot.log
+careasy_check.txt
+
+# Local environments, intermediate builds and backups
+__pycache__/
+*.pyc
+backup-*/
+release/
+
+# Android local build outputs and downloaded dependencies
+mobile/build/
+mobile/build-native/
+mobile/libs/
+mobile/tools/kotlinc/
+mobile/docs/screenshots/
+mobile/keystore/
+
+# Internal development notes
+mobile/CLAUDE.md
+
+# WinCE local build outputs, diagnostic notes and legacy alpha packages
+wince/build/
+wince/BUILD_ENV.md
+wince/STARTUP_TRACE_README.md
+wince/dist/*
+!wince/dist/Careasy-WinCE-1.0.0-wince-arm.zip
+!wince/dist/Careasy-WinCE-1.0.0/
+!wince/dist/Careasy-WinCE-1.0.0/**
+!wince/dist/SHA256SUMS.txt
