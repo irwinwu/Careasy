@@ -64,11 +64,13 @@ Android 应用标签为 `Careasy`，applicationId 为 `com.careasy.receiver`，m
 
 **[下载 Careasy 1.0.6 一键整合包（手机 APK + WinCE 车机端）](https://github.com/irwinwu/Careasy/releases/download/v1.0.6/Careasy-1.0.6-All-In-One.zip)**
 
-整合包解压后即可直接使用：
+解压 `Careasy-1.0.6-All-In-One.zip` 后进入 `Careasy-1.0.6/` 文件夹，即可直接使用：
 
 1. 手机安装 `Careasy-1.0.6.apk`。
-2. 将 `WinCE` 文件夹里的全部文件复制到车机同一个目录（`Careasy.exe` 与 `adb_driver.dll` 必须放在一起），在车机上运行 `Careasy.exe`。
+2. 将 `Careasy` 文件夹里的全部文件复制到车机同一个目录（`Careasy.exe` 与 `adb_driver.dll` 必须放在一起），在车机上运行 `Careasy.exe`。
 3. 先看包内的 `使用说明.txt`，按步骤完成 USB 有线或无线连接。
+
+整合包内的车机端目录叫 `Careasy/`；如果你同时下载了 JoviWinCE 整合包，它的车机端目录叫 `JoviWinCE/`，两者不要混放。
 
 也可以进入 [Releases 页面](https://github.com/irwinwu/Careasy/releases/latest) 分别下载 `Careasy-1.0.6.apk`、`Careasy-WinCE-1.0.0-wince-arm.zip` 和 `SHA256SUMS.txt`。
 

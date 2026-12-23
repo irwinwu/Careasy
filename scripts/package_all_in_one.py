@@ -85,7 +85,7 @@ def build_bundle(
     bundle_name = f"Careasy-{mobile_version}"
     files: dict[str, bytes] = {}
     files[f"{bundle_name}/Careasy-{mobile_version}.apk"] = apk.read_bytes()
-    add_tree(files, wince_package, f"{bundle_name}/WinCE")
+    add_tree(files, wince_package, f"{bundle_name}/Careasy")
     files[f"{bundle_name}/使用说明.txt"] = (root / "docs/快速开始.txt").read_bytes()
     files[f"{bundle_name}/docs/使用说明.md"] = (root / "docs/使用说明.md").read_bytes()
     files[f"{bundle_name}/docs/架构与实现原理.md"] = (
