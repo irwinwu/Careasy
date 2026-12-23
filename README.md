@@ -1,5 +1,17 @@
 # Careasy
 
+## 立即下载
+
+**[下载 Careasy 1.0.6 一键整合包（手机 APK + WinCE 车机端）](https://github.com/irwinwu/Careasy/releases/download/v1.0.6/Careasy-1.0.6-All-In-One.zip)**
+
+整合包解压后即可直接使用：
+
+1. 手机安装 `Careasy-1.0.6.apk`。
+2. 将 `WinCE` 文件夹里的全部文件复制到车机同一个目录（`Careasy.exe` 与 `adb_driver.dll` 必须放在一起），在车机上运行 `Careasy.exe`。
+3. 先看包内的 `使用说明.txt`，按步骤完成 USB 有线或无线连接。
+
+也可以进入 [Releases 页面](https://github.com/irwinwu/Careasy/releases/latest) 分别下载 `Careasy-1.0.6.apk`、`Careasy-WinCE-1.0.0-wince-arm.zip` 和 `SHA256SUMS.txt`。
+
 Careasy 用于把 Android 手机上的 CarLife+ 能力（joviincar、car+、carwith等）投到 ARM WinCE 6.0 车机：手机端以车机端（HU）身份连接厂商车联应用暴露的 CarLife+ 本机通道，再把画面经 USB ADB 或有线局域网无线模式送到车机，并回传触控/按键。
 <img width="1440" height="1080" alt="IMG_20261223_110954" src="https://github.com/user-attachments/assets/b3ae4607-9ba7-478d-8b4c-6d31f1999a21" />
 
@@ -11,6 +23,7 @@ Careasy 用于把 Android 手机上的 CarLife+ 能力（joviincar、car+、carw
 
 | 组件 | 当前版本 | 位置 |
 | --- | --- | --- |
+| 一键整合包 | `1.0.6` + `1.0.0` | GitHub Releases：`Careasy-1.0.6-All-In-One.zip`（由 `scripts/package_all_in_one.py` 生成） |
 | Android 手机应用 | `1.0.6` | `mobile/dist/Careasy-1.0.6.apk` |
 | WinCE 接收端 | `1.0.0` | `wince/dist/Careasy-WinCE-1.0.0/Careasy.exe`、`wince/dist/Careasy-WinCE-1.0.0/adb_driver.dll` |
 | WinCE 发布包 | `1.0.0` | `wince/dist/Careasy-WinCE-1.0.0-wince-arm.zip`（已随仓库提供，可直接解压） |
