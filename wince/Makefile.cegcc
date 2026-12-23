@@ -1,0 +1,97 @@
+# ============================================================================
+# Careasy WinCE 6.0 (ARMv4I) USB-only build
+#   Outputs Careasy.exe and the required adb_driver.dll sidecar.
+# 关键特性:
+#   - 仅静态链接 -lcoredll (零静态 WS2/WaveOut/_fpreset 依赖)
+#   - 严禁 UPX 加壳，保证 WinCE 6 按需分页 (Demand Paging)
+# ============================================================================
+
+CROSS   ?= arm-mingw32ce-
+CC      := $(CROSS)gcc
+STRIP   := $(CROSS)strip
+OBJDUMP := $(CROSS)objdump
+
+INC_DIR := include
+SRC_DIR := src
+
+TARGET         := build/Careasy.exe
+TARGET_CHECK   := build/Careasy_Check.exe
+TARGET_DRIVER := build/adb_driver.dll
+CHECK_HDR     := build/careasy_check_imports.h
+OBJ_DIR       := build/obj
+
+COMMON_SRCS := \
+	$(SRC_DIR)/main.c \
+	$(SRC_DIR)/ce_ws2_dyn.c \
+	$(SRC_DIR)/mem_pool.c \
+	$(SRC_DIR)/config.c \
+	$(SRC_DIR)/adb_usb.c \
+	$(SRC_DIR)/transport_usb.c \
+	$(SRC_DIR)/protocol_mgr.c \
+	$(SRC_DIR)/cebridge_proto.c \
+	$(SRC_DIR)/iccoa_proto.c \
+	$(SRC_DIR)/media_render.c \
+	$(SRC_DIR)/ce_hw_codec.c \
+	$(SRC_DIR)/ce_hw_gpu.c \
+	$(SRC_DIR)/ce_jpeg.c \
+	$(SRC_DIR)/ce_vec_ui.c \
+	$(SRC_DIR)/audio_out.c \
+	$(SRC_DIR)/ui_main.c
+
+OBJS := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(COMMON_SRCS))
+
+CFLAGS_BASE := -O3 -fomit-frame-pointer -Wall -Wextra -I$(INC_DIR) \
+               -D_WIN32_WCE=0x0600 -DUNICODE -D_UNICODE -DARMV4I \
+               -ffunction-sections -fdata-sections
+
+CFLAGS := $(CFLAGS_BASE) -DCAREASY_USB_ONLY
+
+LDFLAGS := -Wl,--gc-sections -mwindows
+LIBS    := -lcoredll
+
+all: $(TARGET) $(TARGET_DRIVER)
+
+driver: $(TARGET_DRIVER)
+
+$(OBJ_DIR):
+	mkdir -p $(OBJ_DIR)
+
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(TARGET): $(OBJS) fix_wince6_pe.py
+	$(CC) $(LDFLAGS) $(OBJS) $(LIBS) -o $@
+	$(STRIP) --strip-unneeded $@
+	python3 fix_wince6_pe.py $@
+	@echo "=== Build OK (Careasy USB)     : $(TARGET) ==="
+	@ls -lh $@
+
+# 可选自检工具: 从 Careasy.exe 的导入表生成待核对函数清单
+$(CHECK_HDR): $(TARGET)
+	$(OBJDUMP) -p $(TARGET) | \
+	  awk '/DLL Name:/{f=($$3=="COREDLL")} f && NF==3 && $$2 ~ /^[0-9]+$$/ {print $$3}' | sort -u | \
+	  awk 'BEGIN{print "static const WCHAR *g_req_names[] = {"} {printf "    L\"%s\",\n", $$0} END{print "    0\n};"}' > $@
+	@echo "Import list: $$(grep -c 'L\"' $@) functions"
+
+$(TARGET_CHECK): tools/zcarlink_check.c $(CHECK_HDR) $(TARGET)
+	$(CC) -Os -Wall -I$(INC_DIR) -Ibuild -D_WIN32_WCE=0x0600 -DUNICODE -D_UNICODE \
+	  -nostartfiles -Wl,-e,WinMainCRTStartup $< -lcoredll -o $@
+	$(STRIP) --strip-unneeded $@
+	@echo "=== Build OK (Self-Check Tool) : $(TARGET_CHECK) ==="
+	@ls -lh $(TARGET_CHECK)
+
+$(TARGET_DRIVER): driver/adb_driver.c driver/adb_driver.def driver/ce_usb_ddk.h
+	mkdir -p build
+	$(CC) -O2 -Wall -Wextra -shared -nostartfiles -Wl,-e,DllMain -Wl,--image-base,0x10000000 -static-libgcc -Idriver \
+	  -D_WIN32_WCE=0x0600 -DUNICODE -D_UNICODE -DARMV4I \
+	  -ffunction-sections -fdata-sections -Wl,--gc-sections \
+	  driver/adb_driver.c driver/adb_driver.def -lcoredll -o $@
+	$(STRIP) --strip-unneeded $@
+	python3 fix_wince6_pe.py $@
+	@echo "=== Build OK (Open-Source ADB Driver): $(TARGET_DRIVER) ==="
+	@ls -lh $(TARGET_DRIVER)
+
+clean:
+	rm -rf build
+
+.PHONY: all driver clean

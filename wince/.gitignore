@@ -1,0 +1,25 @@
+# Local builds and packaging temporary files
+/build/
+dist/*
+!dist/Careasy-WinCE-1.0.0-wince-arm.zip
+!dist/Careasy-WinCE-1.0.0/
+!dist/Careasy-WinCE-1.0.0/**
+!dist/SHA256SUMS.txt
+
+# Runtime files and logs
+*.log
+careasy_boot.log
+careasy_check.txt
+network-*.txt
+*.tmp
+*.bak
+
+# Python / editor / OS metadata
+__pycache__/
+*.pyc
+.DS_Store
+._*
+*.swp
+*~
+.idea/
+.vscode/

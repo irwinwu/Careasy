@@ -1,0 +1,75 @@
+ifeq ($(WINCE_SYSROOT),)
+$(error Source the toolchain env.sh before building)
+endif
+
+CC := clang
+STRIP := llvm-strip
+OBJDUMP := llvm-objdump
+
+INC_DIR := include
+SRC_DIR := src
+TARGET := build/Careasy.exe
+TARGET_DRIVER := build/adb_driver.dll
+OBJ_DIR := build/obj-llvm
+
+COMMON_SRCS := \
+	$(SRC_DIR)/main.c \
+	$(SRC_DIR)/ce_ws2_dyn.c \
+	$(SRC_DIR)/mem_pool.c \
+	$(SRC_DIR)/config.c \
+	$(SRC_DIR)/adb_usb.c \
+	$(SRC_DIR)/transport_usb.c \
+	$(SRC_DIR)/protocol_mgr.c \
+	$(SRC_DIR)/cebridge_proto.c \
+	$(SRC_DIR)/iccoa_proto.c \
+	$(SRC_DIR)/media_render.c \
+	$(SRC_DIR)/ce_hw_codec.c \
+	$(SRC_DIR)/ce_hw_gpu.c \
+	$(SRC_DIR)/ce_jpeg.c \
+	$(SRC_DIR)/ce_vec_ui.c \
+	$(SRC_DIR)/audio_out.c \
+	$(SRC_DIR)/ui_main.c
+
+OBJS := $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(COMMON_SRCS))
+TARGET_FLAGS := --target=armv5te-unknown-wince --sysroot="$(WINCE_SYSROOT)" -I"$(WINCE_W32API)/include"
+CFLAGS := $(TARGET_FLAGS) -O2 -fomit-frame-pointer -Wall -Wextra -I$(INC_DIR) \
+	-D_WIN32_WCE=0x0600 -DUNICODE -D_UNICODE -DCAREASY_USB_ONLY -DCAREASY_LLVM_TOOLCHAIN \
+	-ffunction-sections -fdata-sections
+LDFLAGS := $(TARGET_FLAGS) -fuse-ld=lld -Wl,--gc-sections -mwindows -L"$(WINCE_W32API)/lib"
+LIBS := -lcoredll
+
+all: $(TARGET) $(TARGET_DRIVER)
+
+driver: $(TARGET_DRIVER)
+
+$(OBJ_DIR):
+	mkdir -p $(OBJ_DIR)
+
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(TARGET): $(OBJS)
+	$(CC) $(LDFLAGS) $(OBJS) $(LIBS) -o $@
+	$(STRIP) --strip-unneeded $@
+	@echo "=== Build OK (Careasy USB, LLVM) : $(TARGET) ==="
+	@ls -lh $@
+
+$(TARGET_DRIVER): driver/adb_driver.c driver/adb_driver.def driver/ce_usb_ddk.h
+	mkdir -p build
+	$(CC) $(TARGET_FLAGS) -fuse-ld=lld -O2 -Wall -Wextra -shared -nostartfiles \
+		-Wl,-e,DllMain -Wl,--image-base,0x10000000 -Wl,--gc-sections \
+		-Idriver -L"$(WINCE_W32API)/lib" -D_WIN32_WCE=0x0600 -DUNICODE -D_UNICODE \
+		driver/adb_driver.c driver/adb_driver.def \
+		-Wl,--start-group $(LIBS) $(WINCE_SYSROOT)/lib/armv5te-unknown-wince/libwince-crt.a \
+		-Wl,--end-group -o $@
+	$(STRIP) --strip-unneeded $@
+	@echo "=== Build OK (ADB Driver, LLVM) : $(TARGET_DRIVER) ==="
+	@ls -lh $@
+
+imports: $(TARGET)
+	$(OBJDUMP) -p $(TARGET) | awk '/DLL Name:/{print $$3}'
+
+clean:
+	rm -rf build
+
+.PHONY: all driver imports clean

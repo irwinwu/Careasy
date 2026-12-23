@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="48" viewBox="0 0 200 48">
+  <style>
+    .car { fill: #1f2328; }
+    @media (prefers-color-scheme: dark) { .car { fill: #f0f6fc; } }
+  </style>
+  <text x="100" y="37" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="700"><tspan class="car">Car</tspan><tspan fill="#f50514">One</tspan></text>
+</svg>

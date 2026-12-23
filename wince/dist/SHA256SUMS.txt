@@ -1,0 +1,1 @@
+891439a62bf8cc24fdcb439571cc79592f4755ad42f65f496ac4f4286a787da0  Careasy-WinCE-1.0.0-wince-arm.zip

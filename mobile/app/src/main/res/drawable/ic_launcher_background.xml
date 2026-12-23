@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  启动图标 · 背景层（品牌蓝 #0b57d0 + 图内光照）。
+
+  不分层：整块就是品牌蓝，只在左上留一团受光的高光，让蓝不过于平。参考一加
+  图标只借它的「渐变表现阴影浓淡」思路，不照搬它的底部深蓝带和评论气泡缺口
+  —— 那两样是把图标分成上下两截的业务造型，本图标不需要。
+
+  渐变（阴影浓淡）的手法放在前景的图形阴影里，见 ic_launcher_foreground。
+
+  108×108dp 满幅，第一层纯品牌蓝兜底，任何位置都没有透明像素，边缘永远是
+  完整正方形。**仍然不画圆角**：圆角是启动器 mask（圆/方圆/方）和 Play 那 20%
+  动态圆角的事，自己画会在换机器时露出一圈红边。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 品牌蓝满幅兜底。 -->
+    <path android:pathData="M0,0h108v108h-108z" android:fillColor="#FF0B57D0" />
+
+    <!-- 左上受光：小蓝光斑，让蓝不过于平。 -->
+    <path android:pathData="M0,0h108v108h-108z">
+      <aapt:attr name="android:fillColor">
+<gradient android:type="radial" android:centerX="33.00" android:centerY="26.00" android:gradientRadius="76.00">
+            <item android:offset="0.000" android:color="#57A8C7FA" />
+            <item android:offset="0.420" android:color="#1CA8C7FA" />
+            <item android:offset="1.000" android:color="#00A8C7FA" />
+        </gradient>
+      </aapt:attr>
+    </path>
+</vector>
